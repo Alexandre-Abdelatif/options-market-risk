@@ -1,0 +1,79 @@
+# All the choices of the project are in this file.
+
+[data]
+file = "data/market_data.csv"
+start = "1999-01-04"
+currencies = ["USD", "GBP", "JPY", "CHF"]
+
+[model]
+window = 500                 # trading days used to estimate the VaR
+option_vol_window = 60       # trading days used as a proxy for implied volatility
+trading_days = 252
+ewma_lambda = 0.94           # RiskMetrics daily decay factor
+simulations = 10_000         # Monte Carlo VaR scenarios (even number, antithetic)
+pricing_simulations = 100_000 # Monte Carlo option pricer (even number)
+seed = 2026
+var_levels = [0.975, 0.99]
+test_significance = 0.05
+stress_vol_shock = 0.05      # +5 volatility points added to the stress scenarios
+
+[limit]
+model = "Historical"         # chosen after the backtest, see docs/methodology.md
+level = 0.99
+
+[sensitivity]
+windows = [250, 1000]        # other estimation windows, compared on the same days
+
+[output]
+directory = "output"
+
+# Portfolio of an investor who counts in euros. Notionals are in foreign currency,
+# negative = borrowed or sold. The strike is "moneyness" times the spot of the day.
+
+[[positions]]
+name = "USD cash"
+kind = "spot"
+currency = "USD"
+notional = 1_000_000
+
+[[positions]]
+name = "GBP cash"
+kind = "spot"
+currency = "GBP"
+notional = 500_000
+
+[[positions]]
+name = "JPY cash"
+kind = "spot"
+currency = "JPY"
+notional = 100_000_000
+
+[[positions]]
+name = "CHF loan"
+kind = "spot"
+currency = "CHF"
+notional = -500_000
+
+[[positions]]
+name = "Long USD put 98%"
+kind = "put"
+currency = "USD"
+notional = 1_000_000
+moneyness = 0.98
+maturity = 0.25
+
+[[positions]]
+name = "Short GBP call 102%"
+kind = "call"
+currency = "GBP"
+notional = -500_000
+moneyness = 1.02
+maturity = 0.25
+
+[[positions]]
+name = "Short JPY put 97%"
+kind = "put"
+currency = "JPY"
+notional = -100_000_000
+moneyness = 0.97
+maturity = 0.25
